@@ -1,0 +1,36 @@
+# Smart Task Analyzer - Docker Compose
+# Run with: docker-compose up --build
+
+version: "3.8"
+
+services:
+  web:
+    build: .
+    container_name: smart-task-analyzer
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount for persistent SQLite database
+      - ./data:/app/data
+      # Mount for development (optional - comment out for production)
+      - .:/app
+    environment:
+      - DEBUG=True
+      - DJANGO_SETTINGS_MODULE=backend.settings
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/')",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# Optional: Add a volume for persistent data
+volumes:
+  task-data:

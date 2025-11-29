@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Analyzer</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">◈</span>
+                <h1>Smart Task Analyzer</h1>
+            </div>
+            <p class="tagline">AI-powered task prioritization with learning capabilities</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Left Panel - Input -->
+            <section class="input-panel">
+                <div class="panel-header">
+                    <h2>📝 Task Input</h2>
+                    <div class="input-mode-toggle">
+                        <button class="mode-btn active" data-mode="form">Form</button>
+                        <button class="mode-btn" data-mode="json">JSON</button>
+                    </div>
+                </div>
+
+                <!-- Form Mode -->
+                <div id="formMode" class="input-mode active">
+                    <form id="taskForm" class="task-form">
+                        <div class="form-group">
+                            <label for="taskTitle">Task Title</label>
+                            <input type="text" id="taskTitle" placeholder="e.g., Complete project report" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="dueDate">Due Date</label>
+                                <input type="date" id="dueDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="importance">Importance (1-10)</label>
+                                <input type="range" id="importance" min="1" max="10" value="5">
+                                <span class="range-value" id="importanceValue">5</span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="estimatedHours">Estimated Hours</label>
+                                <input type="number" id="estimatedHours" min="1" max="100" value="2">
+                            </div>
+                            <div class="form-group">
+                                <label for="dependencies">Dependencies (IDs)</label>
+                                <input type="text" id="dependencies" placeholder="e.g., 1, 2, 3">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-add">
+                            <span>+ Add Task</span>
+                        </button>
+                    </form>
+
+                    <div class="task-list-container">
+                        <div class="task-list-header">
+                            <h3>Tasks to Analyze</h3>
+                            <span class="task-count" id="taskCount">0 tasks</span>
+                        </div>
+                        <ul id="taskList" class="task-list"></ul>
+                    </div>
+                </div>
+
+                <!-- JSON Mode -->
+                <div id="jsonMode" class="input-mode">
+                    <div class="json-input-container">
+                        <label for="jsonInput">Paste your tasks JSON:</label>
+                        <textarea id="jsonInput" placeholder='[
+  {
+    "id": 1,
+    "title": "Complete report",
+    "due_date": "2024-12-31",
+    "importance": 8,
+    "estimated_hours": 3,
+    "dependencies": []
+  }
+]'></textarea>
+                        <button class="btn btn-secondary" id="loadJsonBtn">Load JSON</button>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls">
+                    <div class="strategy-select">
+                        <label for="strategy">Sorting Strategy:</label>
+                        <select id="strategy">
+                            <option value="smart">🧠 Smart (Balanced)</option>
+                            <option value="deadline">📅 Deadline Driven</option>
+                            <option value="importance">🔥 Importance First</option>
+                            <option value="quick_wins">⚡ Quick Wins</option>
+                            <option value="eisenhower">📊 Eisenhower Priority</option>
+                        </select>
+                    </div>
+                    
+                    <div class="options-row">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="useDateIntelligence" checked>
+                            <span>📅 Date Intelligence (weekends/holidays)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="useLearning" checked>
+                            <span>🧠 Apply Learning</span>
+                        </label>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="analyzeBtn">
+                            <span>Analyze Tasks</span>
+                        </button>
+                        <button class="btn btn-accent" id="suggestBtn">
+                            <span>Get Suggestions</span>
+                        </button>
+                    </div>
+                    
+                    <div class="view-buttons">
+                        <button class="btn btn-secondary" id="eisenhowerBtn">
+                            <span>📊 Eisenhower Matrix</span>
+                        </button>
+                        <button class="btn btn-secondary" id="dependencyBtn">
+                            <span>🔗 Dependency Graph</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel - Results -->
+            <section class="results-panel">
+                <div class="panel-header">
+                    <h2>📊 Analysis Results</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-clear" id="resetLearningBtn" title="Reset learning system">🔄 Reset Learning</button>
+                        <button class="btn btn-clear" id="clearBtn">Clear</button>
+                    </div>
+                </div>
+
+                <!-- Learning Weights Display -->
+                <div id="learningWeights" class="learning-weights hidden">
+                    <h4>🧠 Learning Weights</h4>
+                    <div class="weights-grid">
+                        <div class="weight-item">
+                            <span class="weight-label">Urgency</span>
+                            <span class="weight-value" id="weightUrgency">1.0</span>
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Importance</span>
+                            <span class="weight-value" id="weightImportance">1.0</span>
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Effort</span>
+                            <span class="weight-value" id="weightEffort">1.0</span>
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Dependency</span>
+                            <span class="weight-value" id="weightDependency">1.0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="resultsContainer" class="results-container">
+                    <div class="empty-state">
+                        <div class="empty-icon">◈</div>
+                        <h3>No results yet</h3>
+                        <p>Add some tasks and click "Analyze" to see your prioritized list.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Eisenhower Matrix Modal -->
+        <div id="eisenhowerModal" class="modal hidden">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2>📊 Eisenhower Matrix</h2>
+                    <button class="modal-close" id="closeEisenhower">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="eisenhowerGrid" class="eisenhower-grid">
+                        <!-- Grid will be populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dependency Graph Modal -->
+        <div id="dependencyModal" class="modal hidden">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2>🔗 Dependency Graph</h2>
+                    <button class="modal-close" id="closeDependency">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="cycleWarning" class="cycle-warning hidden">
+                        <span>⚠️ Circular dependencies detected!</span>
+                    </div>
+                    <div id="dependencyGraph" class="dependency-graph">
+                        <!-- Graph will be populated by JS -->
+                    </div>
+                    <div id="dependencyLegend" class="dependency-legend">
+                        <div class="legend-item">
+                            <span class="legend-dot normal"></span>
+                            <span>Normal Task</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot cycle"></span>
+                            <span>In Circular Dependency</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-line normal"></span>
+                            <span>Dependency</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-line cycle"></span>
+                            <span>Circular Dependency</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Smart Task Analyzer • Built with Django & Vanilla JS • Features: Date Intelligence, Learning System, Eisenhower Matrix</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
