@@ -1,0 +1,46 @@
+{
+  "weights": {
+    "urgency": 1.0,
+    "importance": 1.0,
+    "effort": 1.0,
+    "dependency": 1.0
+  },
+  "feedback_history": [
+    {
+      "timestamp": "2025-11-29T11:31:11.670167",
+      "task_title": "Submit project proposal",
+      "was_helpful": true,
+      "type": "suggestion",
+      "task_characteristics": {
+        "urgency_score": 100,
+        "importance": 9,
+        "estimated_hours": 2,
+        "had_dependencies": false
+      }
+    },
+    {
+      "timestamp": "2025-11-29T11:31:17.686753",
+      "task_title": "Submit project proposal",
+      "was_helpful": true,
+      "type": "suggestion",
+      "task_characteristics": {
+        "urgency_score": 100,
+        "importance": 9,
+        "estimated_hours": 2,
+        "had_dependencies": false
+      }
+    },
+    {
+      "timestamp": "2025-11-29T11:31:18.580092",
+      "task_title": "Submit project proposal",
+      "was_helpful": true,
+      "type": "suggestion",
+      "task_characteristics": {
+        "urgency_score": 100,
+        "importance": 9,
+        "estimated_hours": 2,
+        "had_dependencies": false
+      }
+    }
+  ]
+}
