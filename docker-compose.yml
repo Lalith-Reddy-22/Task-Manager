@@ -1,8 +1,6 @@
 # Smart Task Analyzer - Docker Compose
 # Run with: docker-compose up --build
 
-version: "3.8"
-
 services:
   web:
     build: .
